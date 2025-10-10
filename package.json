@@ -1,0 +1,34 @@
+{
+  "name": "teams-quiz-game",
+  "version": "1.0.0",
+  "description": "Kahoot-like interactive quiz game for Microsoft Teams presentations",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "nodemon server/index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "quiz",
+    "game",
+    "teams",
+    "kahoot",
+    "education",
+    "real-time",
+    "socket.io"
+  ],
+  "author": "Bogaç Hanülker",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.6.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.0.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}
