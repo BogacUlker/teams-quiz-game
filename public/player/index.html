@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Game - Player</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Join Screen -->
+    <div id="joinScreen" class="card join-screen">
+      <div class="logo">🎮</div>
+      <h1>Join Quiz Game</h1>
+      <p class="subtitle">Enter your group name to start playing</p>
+
+      <form id="joinForm">
+        <div class="form-group">
+          <label for="groupName">Group Name</label>
+          <input
+            type="text"
+            id="groupName"
+            placeholder="e.g., Group A"
+            required
+            minlength="2"
+            maxlength="30"
+            autocomplete="off"
+          >
+        </div>
+        <button type="submit" class="btn btn-primary">
+          Join Game
+        </button>
+      </form>
+
+      <div id="errorMessage" class="error-message"></div>
+    </div>
+
+    <!-- Waiting Screen -->
+    <div id="waitingScreen" class="card waiting-screen">
+      <div class="status-badge connected">🟢 Connected</div>
+      <div class="spinner"></div>
+      <h2 class="waiting-text">Waiting for game to start...</h2>
+      <p class="waiting-subtext" id="playerName"></p>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="gameScreen" class="card game-screen">
+      <div class="question-header">
+        <div class="question-number" id="questionNumber">Question 1 of 5</div>
+        <div class="timer" id="timer">15</div>
+      </div>
+
+      <div class="question-text" id="questionText">
+        Loading question...
+      </div>
+
+      <div class="options-grid" id="optionsGrid">
+        <!-- Options will be inserted here dynamically -->
+      </div>
+
+      <div id="gameErrorMessage" class="error-message"></div>
+    </div>
+
+    <!-- Results Screen -->
+    <div id="resultsScreen" class="card results-screen">
+      <div class="result-icon" id="resultIcon">🏆</div>
+      <h2 class="result-title" id="resultTitle">Game Finished!</h2>
+      <div class="result-score" id="finalScore">0</div>
+      <p class="result-message" id="resultMessage">Great job!</p>
+
+      <div class="score-breakdown">
+        <div class="score-item">
+          <span class="score-label">Your Rank</span>
+          <span class="score-value" id="finalRank">1st</span>
+        </div>
+        <div class="score-item">
+          <span class="score-label">Correct Answers</span>
+          <span class="score-value" id="correctAnswers">0</span>
+        </div>
+        <div class="score-item">
+          <span class="score-label">Total Score</span>
+          <span class="score-value" id="totalScore">0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Socket.io Client -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
