@@ -3,10 +3,203 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quiz Game - Admin</title>
+  <title>Quiz Game - Admin Panel</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <h1>Admin Panel - Coming in Step 4</h1>
-  <p>Backend is ready! ✅</p>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-left">
+        <div class="logo">🎮</div>
+        <div>
+          <h1>Admin Panel</h1>
+          <span class="status-badge waiting" id="gameStatus">Waiting</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alerts -->
+    <div id="alertContainer"></div>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+      <!-- Left Column -->
+      <div>
+        <!-- Game Controls Card -->
+        <div class="card">
+          <h2 class="card-title">🎮 Game Controls</h2>
+
+          <div class="game-controls">
+            <div class="controls-row">
+              <button id="startGameBtn" class="btn btn-success control-btn">
+                ▶️ Start Game
+              </button>
+              <button id="nextQuestionBtn" class="btn btn-primary control-btn" disabled>
+                ⏭️ Next Question
+              </button>
+            </div>
+
+            <div class="controls-row">
+              <button id="showResultsBtn" class="btn btn-secondary control-btn" disabled>
+                📊 Show Results
+              </button>
+              <button id="endGameBtn" class="btn btn-danger control-btn" disabled>
+                🛑 End Game
+              </button>
+            </div>
+
+            <button id="resetGameBtn" class="btn btn-secondary" style="width: 100%;">
+              🔄 Reset Game
+            </button>
+          </div>
+
+          <div class="info-box">
+            <h4>📋 Instructions</h4>
+            <p>1. Add questions using the form below<br>
+               2. Share the player link with participants<br>
+               3. Start the game when ready<br>
+               4. Click "Next Question" to show each question<br>
+               5. Click "Show Results" after time is up</p>
+          </div>
+        </div>
+
+        <!-- Players Card -->
+        <div class="card mt-2">
+          <h2 class="card-title">👥 Connected Players (<span id="playerCount">0</span>)</h2>
+
+          <div id="playersContainer" class="players-grid">
+            <div class="empty-state">No players yet...</div>
+          </div>
+        </div>
+
+        <!-- Stats Card -->
+        <div class="card mt-2">
+          <h2 class="card-title">📊 Game Stats</h2>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-value" id="totalQuestions">0</div>
+              <div class="stat-label">Questions</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="currentQuestion">0</div>
+              <div class="stat-label">Current Q</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="activePlayers">0</div>
+              <div class="stat-label">Players</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div>
+        <!-- Questions Manager Card -->
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h2 class="card-title" style="margin: 0;">📝 Questions</h2>
+            <button id="addQuestionBtn" class="btn btn-primary btn-small">
+              ➕ Add Question
+            </button>
+          </div>
+
+          <div id="questionsList" class="questions-list">
+            <div class="empty-state">No questions yet. Click "Add Question" to create one.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Question Modal -->
+  <div id="questionModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">Add Question</h3>
+        <button class="close-btn" id="closeModalBtn">&times;</button>
+      </div>
+
+      <form id="questionForm" class="question-form">
+        <div class="form-group">
+          <label for="questionText">Question *</label>
+          <textarea
+            id="questionText"
+            placeholder="Enter your question..."
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Options *</label>
+          <div class="options-grid">
+            <div class="option-input">
+              <input type="radio" name="correctAnswer" value="0" required id="correct0">
+              <input type="text" id="option0" placeholder="Option A" required>
+            </div>
+            <label for="correct0" style="font-size: 12px; color: var(--text-secondary);">Correct?</label>
+
+            <div class="option-input">
+              <input type="radio" name="correctAnswer" value="1" id="correct1">
+              <input type="text" id="option1" placeholder="Option B" required>
+            </div>
+            <label for="correct1" style="font-size: 12px; color: var(--text-secondary);">Correct?</label>
+
+            <div class="option-input">
+              <input type="radio" name="correctAnswer" value="2" id="correct2">
+              <input type="text" id="option2" placeholder="Option C" required>
+            </div>
+            <label for="correct2" style="font-size: 12px; color: var(--text-secondary);">Correct?</label>
+
+            <div class="option-input">
+              <input type="radio" name="correctAnswer" value="3" id="correct3">
+              <input type="text" id="option3" placeholder="Option D" required>
+            </div>
+            <label for="correct3" style="font-size: 12px; color: var(--text-secondary);">Correct?</label>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="timeLimit">Time Limit (seconds) *</label>
+            <input
+              type="number"
+              id="timeLimit"
+              min="5"
+              max="120"
+              value="15"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="points">Points *</label>
+            <input
+              type="number"
+              id="points"
+              min="100"
+              max="10000"
+              value="1000"
+              required
+            >
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <button type="submit" class="btn btn-primary" style="flex: 1;">
+            💾 Save Question
+          </button>
+          <button type="button" id="cancelBtn" class="btn btn-secondary">
+            ❌ Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Socket.io Client -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
