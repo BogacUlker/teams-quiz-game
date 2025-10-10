@@ -295,9 +295,9 @@ This project is licensed under the MIT License. See the [LICENSE](./LICENSE) fil
 
 ## 👤 Author
 
-**Bogaç Hanülker**
+**Bogaç Ülker**
 - GitHub: [@BogacUlker](https://github.com/BogacUlker)
-- Email: bogac@example.com
+- Email: A00047387@myTUDublin.ie
 
 ---
 
