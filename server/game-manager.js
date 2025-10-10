@@ -2,6 +2,12 @@
  * Game Manager - Core game logic and state management
  */
 
+const logger = require('./utils/logger');
+const { validateGroupName, sanitizeGroupName } = require('./utils/validators');
+
+// Configuration
+const MAX_PLAYERS = parseInt(process.env.MAX_PLAYERS, 10) || 6;
+
 class GameManager {
   constructor() {
     this.gameState = {
@@ -14,6 +20,7 @@ class GameManager {
       startTime: null,
       questionStartTime: null
     };
+    this.maxPlayers = MAX_PLAYERS;
   }
 
   /**
@@ -21,23 +28,37 @@ class GameManager {
    */
   loadQuestions(questions) {
     this.gameState.questions = questions;
-    console.log(`✅ Loaded ${questions.length} questions`);
+    logger.info(`Loaded ${questions.length} questions`);
   }
 
   /**
    * Add a player to the game
    */
   addPlayer(socketId, groupName) {
+    // Validate group name
+    const validation = validateGroupName(groupName);
+    if (!validation.valid) {
+      throw new Error(validation.errors[0]);
+    }
+
+    // Sanitize group name
+    const sanitized = sanitizeGroupName(groupName);
+
+    // Check max players limit
+    if (this.gameState.players.size >= this.maxPlayers) {
+      throw new Error(`Maximum ${this.maxPlayers} groups allowed`);
+    }
+
     // Check if group name already exists
     for (const [id, player] of this.gameState.players.entries()) {
-      if (player.groupName === groupName && id !== socketId) {
+      if (player.groupName === sanitized && id !== socketId) {
         throw new Error('Group name already taken');
       }
     }
 
     const playerData = {
       socketId,
-      groupName,
+      groupName: sanitized,
       joinedAt: Date.now(),
       isConnected: true
     };
@@ -45,9 +66,9 @@ class GameManager {
     this.gameState.players.set(socketId, playerData);
 
     // Initialize score for this group if not exists
-    if (!this.gameState.scores.has(groupName)) {
-      this.gameState.scores.set(groupName, {
-        groupName,
+    if (!this.gameState.scores.has(sanitized)) {
+      this.gameState.scores.set(sanitized, {
+        groupName: sanitized,
         totalScore: 0,
         correctAnswers: 0,
         wrongAnswers: 0,
@@ -55,7 +76,7 @@ class GameManager {
       });
     }
 
-    console.log(`👥 Player joined: ${groupName} (${socketId})`);
+    logger.info(`Player joined: ${sanitized} (${socketId})`);
     return playerData;
   }
 
@@ -66,7 +87,7 @@ class GameManager {
     const player = this.gameState.players.get(socketId);
     if (player) {
       this.gameState.players.delete(socketId);
-      console.log(`👋 Player left: ${player.groupName}`);
+      logger.info(`Player left: ${player.groupName}`);
       return player;
     }
     return null;
@@ -89,11 +110,15 @@ class GameManager {
       throw new Error('No questions loaded');
     }
 
+    if (this.gameState.players.size === 0) {
+      throw new Error('No players have joined');
+    }
+
     this.gameState.status = 'active';
     this.gameState.startTime = Date.now();
     this.gameState.currentQuestionIndex = -1;
 
-    console.log('🎮 Game started!');
+    logger.info('Game started!');
   }
 
   /**
@@ -110,7 +135,7 @@ class GameManager {
     this.gameState.questionStartTime = Date.now();
     const question = this.getCurrentQuestion();
 
-    console.log(`📝 Question ${this.gameState.currentQuestionIndex + 1}/${this.gameState.questions.length}: ${question.text}`);
+    logger.info(`Question ${this.gameState.currentQuestionIndex + 1}/${this.gameState.questions.length}`);
 
     return {
       questionId: question.id,
@@ -183,7 +208,7 @@ class GameManager {
       timeRemaining
     });
 
-    console.log(`💡 ${player.groupName} answered: ${isCorrect ? '✅ Correct' : '❌ Wrong'} (+${points} points)`);
+    logger.debug(`${player.groupName} answered: ${isCorrect ? 'Correct' : 'Wrong'} (+${points} points)`);
 
     return answerData;
   }
@@ -271,9 +296,9 @@ class GameManager {
     const scoreboard = this.getScoreboard();
     const winner = scoreboard.length > 0 ? scoreboard[0].groupName : null;
 
-    console.log('🏁 Game finished!');
+    logger.info('Game finished!');
     if (winner) {
-      console.log(`🏆 Winner: ${winner} with ${scoreboard[0].totalScore} points!`);
+      logger.info(`Winner: ${winner} with ${scoreboard[0].totalScore} points!`);
     }
 
     return {
@@ -298,7 +323,7 @@ class GameManager {
       questionStartTime: null
     };
 
-    console.log('🔄 Game reset');
+    logger.info('Game reset');
   }
 
   /**

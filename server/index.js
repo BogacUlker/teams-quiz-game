@@ -13,10 +13,14 @@ const fs = require('fs');
 
 const GameManager = require('./game-manager');
 const setupSocketHandlers = require('./socket-handler');
+const FileManager = require('./utils/file-manager');
+const { validateQuestion, sanitizeQuestion } = require('./utils/validators');
+const logger = require('./utils/logger');
 
 // Configuration
 const PORT = process.env.PORT || 3000;
 const NODE_ENV = process.env.NODE_ENV || 'development';
+const ALLOWED_ORIGINS = process.env.ALLOWED_ORIGINS?.split(',') || '*';
 
 // Initialize Express app
 const app = express();
@@ -25,7 +29,7 @@ const server = http.createServer(app);
 // Initialize Socket.io
 const io = socketIO(server, {
   cors: {
-    origin: '*',
+    origin: ALLOWED_ORIGINS,
     methods: ['GET', 'POST']
   }
 });
@@ -35,19 +39,21 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '../public')));
 
-// Initialize Game Manager
+// Initialize Game Manager and File Manager
 const gameManager = new GameManager();
+const fileManager = new FileManager();
 
-// Load questions from file
-try {
-  const questionsPath = path.join(__dirname, '../data/questions.json');
-  const questionsData = fs.readFileSync(questionsPath, 'utf8');
-  const { questions } = JSON.parse(questionsData);
-  gameManager.loadQuestions(questions);
-} catch (error) {
-  console.error('❌ Error loading questions:', error.message);
-  process.exit(1);
-}
+// Load questions from file (async initialization)
+(async () => {
+  try {
+    const questions = await fileManager.loadQuestions();
+    gameManager.loadQuestions(questions);
+    logger.info(`Loaded ${questions.length} questions`);
+  } catch (error) {
+    logger.error('Error loading questions:', error.message);
+    logger.warn('Starting with empty question set. Add questions via admin panel.');
+  }
+})();
 
 // Setup Socket.io handlers
 setupSocketHandlers(io, gameManager);
@@ -67,32 +73,33 @@ app.get('/api/questions', (req, res) => {
   });
 });
 
-app.post('/api/questions', (req, res) => {
+app.post('/api/questions', async (req, res) => {
   try {
     const newQuestion = req.body;
 
-    // Basic validation
-    if (!newQuestion.text || !newQuestion.options || newQuestion.options.length !== 4) {
+    // Validate question
+    const validation = validateQuestion(newQuestion);
+    if (!validation.valid) {
       return res.status(400).json({
-        error: 'Invalid question format'
+        error: 'Invalid question format',
+        details: validation.errors
       });
     }
 
-    // Add question
-    const questionId = `q${gameManager.gameState.questions.length + 1}`;
+    // Sanitize and add question
+    const sanitized = sanitizeQuestion(newQuestion);
+    const questionId = `q${Date.now()}`; // Use timestamp for unique ID
     const question = {
       id: questionId,
-      ...newQuestion
+      ...sanitized
     };
 
     gameManager.gameState.questions.push(question);
 
-    // Save to file
-    const questionsPath = path.join(__dirname, '../data/questions.json');
-    fs.writeFileSync(
-      questionsPath,
-      JSON.stringify({ questions: gameManager.gameState.questions }, null, 2)
-    );
+    // Save to file (async)
+    await fileManager.saveQuestions(gameManager.gameState.questions);
+
+    logger.info(`Question added: ${questionId}`);
 
     res.json({
       success: true,
@@ -100,13 +107,14 @@ app.post('/api/questions', (req, res) => {
     });
 
   } catch (error) {
+    logger.error('Error adding question:', error.message);
     res.status(500).json({
       error: error.message
     });
   }
 });
 
-app.put('/api/questions/:id', (req, res) => {
+app.put('/api/questions/:id', async (req, res) => {
   try {
     const { id } = req.params;
     const updatedQuestion = req.body;
@@ -119,17 +127,26 @@ app.put('/api/questions/:id', (req, res) => {
       });
     }
 
+    // Validate question
+    const validation = validateQuestion(updatedQuestion);
+    if (!validation.valid) {
+      return res.status(400).json({
+        error: 'Invalid question format',
+        details: validation.errors
+      });
+    }
+
+    // Sanitize and update
+    const sanitized = sanitizeQuestion(updatedQuestion);
     gameManager.gameState.questions[index] = {
       id,
-      ...updatedQuestion
+      ...sanitized
     };
 
-    // Save to file
-    const questionsPath = path.join(__dirname, '../data/questions.json');
-    fs.writeFileSync(
-      questionsPath,
-      JSON.stringify({ questions: gameManager.gameState.questions }, null, 2)
-    );
+    // Save to file (async)
+    await fileManager.saveQuestions(gameManager.gameState.questions);
+
+    logger.info(`Question updated: ${id}`);
 
     res.json({
       success: true,
@@ -137,13 +154,14 @@ app.put('/api/questions/:id', (req, res) => {
     });
 
   } catch (error) {
+    logger.error('Error updating question:', error.message);
     res.status(500).json({
       error: error.message
     });
   }
 });
 
-app.delete('/api/questions/:id', (req, res) => {
+app.delete('/api/questions/:id', async (req, res) => {
   try {
     const { id } = req.params;
 
@@ -157,18 +175,17 @@ app.delete('/api/questions/:id', (req, res) => {
 
     gameManager.gameState.questions.splice(index, 1);
 
-    // Save to file
-    const questionsPath = path.join(__dirname, '../data/questions.json');
-    fs.writeFileSync(
-      questionsPath,
-      JSON.stringify({ questions: gameManager.gameState.questions }, null, 2)
-    );
+    // Save to file (async)
+    await fileManager.saveQuestions(gameManager.gameState.questions);
+
+    logger.info(`Question deleted: ${id}`);
 
     res.json({
       success: true
     });
 
   } catch (error) {
+    logger.error('Error deleting question:', error.message);
     res.status(500).json({
       error: error.message
     });
@@ -216,17 +233,19 @@ server.listen(PORT, () => {
   console.log('🎮   Teams Quiz Game Server');
   console.log('🎮 ====================================');
   console.log('');
-  console.log(`✅ Server running: http://localhost:${PORT}`);
+  logger.info(`Server running: http://localhost:${PORT}`);
   console.log('');
-  console.log('📋 Admin Panel: http://localhost:' + PORT + '/admin');
-  console.log('📺 Display (Scoreboard): http://localhost:' + PORT + '/display');
-  console.log('🎮 Player: http://localhost:' + PORT + '/player');
+  logger.info(`Admin Panel: http://localhost:${PORT}/admin`);
+  logger.info(`Display (Scoreboard): http://localhost:${PORT}/display`);
+  logger.info(`Player: http://localhost:${PORT}/player`);
   console.log('');
-  console.log(`📦 Environment: ${NODE_ENV}`);
-  console.log(`📊 Questions loaded: ${gameManager.gameState.questions.length}`);
+  logger.info(`Environment: ${NODE_ENV}`);
+  logger.info(`Log Level: ${logger.getLevel()}`);
+  logger.info(`CORS Origins: ${ALLOWED_ORIGINS === '*' ? 'All (*)' : ALLOWED_ORIGINS}`);
+  logger.info(`Questions: ${gameManager.gameState.questions.length}`);
   console.log('');
-  console.log('⚠️  Don\'t forget to open ngrok tunnel for participants!');
-  console.log('💡 Run: ngrok http ' + PORT);
+  logger.warn('Don\'t forget to open ngrok tunnel for participants!');
+  logger.info(`Run: ngrok http ${PORT}`);
   console.log('');
   console.log('🎮 ====================================');
   console.log('');
@@ -234,17 +253,17 @@ server.listen(PORT, () => {
 
 // Graceful shutdown
 process.on('SIGTERM', () => {
-  console.log('👋 SIGTERM received, shutting down gracefully...');
+  logger.info('SIGTERM received, shutting down gracefully...');
   server.close(() => {
-    console.log('✅ Server closed');
+    logger.info('Server closed');
     process.exit(0);
   });
 });
 
 process.on('SIGINT', () => {
-  console.log('👋 SIGINT received, shutting down gracefully...');
+  logger.info('SIGINT received, shutting down gracefully...');
   server.close(() => {
-    console.log('✅ Server closed');
+    logger.info('Server closed');
     process.exit(0);
   });
 });
