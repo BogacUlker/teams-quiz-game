@@ -4,9 +4,65 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Quiz Game - Display</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <h1>Display (Scoreboard) - Coming in Step 3</h1>
-  <p>Backend is ready! ✅</p>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="logo">🎮</div>
+      <h1>Quiz Game</h1>
+      <p class="subtitle" id="statusText">Waiting for players...</p>
+    </div>
+
+    <!-- Waiting Screen -->
+    <div id="waitingScreen" class="waiting-screen">
+      <div class="waiting-icon">⏳</div>
+      <h2 class="waiting-text">Waiting for game to start</h2>
+      <p class="waiting-subtext">Players will appear here once they join</p>
+
+      <div class="players-list" id="playersList">
+        <!-- Players will be added here dynamically -->
+      </div>
+    </div>
+
+    <!-- Question Screen -->
+    <div id="questionScreen" class="question-screen">
+      <div class="question-header">
+        <div class="question-number" id="questionNumber">Question 1 of 5</div>
+      </div>
+
+      <div class="question-text" id="questionText">
+        Loading question...
+      </div>
+
+      <div class="timer-display" id="timerDisplay">15</div>
+    </div>
+
+    <!-- Scoreboard Screen -->
+    <div id="scoreboardScreen" class="scoreboard-screen">
+      <h2 class="scoreboard-title">🏆 Leaderboard 🏆</h2>
+
+      <div class="scoreboard-list" id="scoreboardList">
+        <!-- Scores will be added here dynamically -->
+      </div>
+    </div>
+
+    <!-- Winner Screen -->
+    <div id="winnerScreen" class="winner-screen">
+      <div class="winner-trophy">🏆</div>
+      <h2 class="winner-title">Winner!</h2>
+      <div class="winner-name" id="winnerName">Group A</div>
+      <div class="winner-score" id="winnerScoreDisplay">2500 points</div>
+
+      <div class="podium" id="podium">
+        <!-- Podium will be populated here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Socket.io Client -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
