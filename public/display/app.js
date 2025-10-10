@@ -141,6 +141,11 @@ function showWinnerScreen(data) {
   });
 
   showScreen(winnerScreen);
+
+  // 🎉 Trigger confetti celebration
+  if (window.confetti) {
+    setTimeout(() => window.confetti.start(5000), 500);
+  }
 }
 
 function startTimer(duration) {

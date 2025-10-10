@@ -43,9 +43,19 @@ const totalScore = document.getElementById('totalScore');
 // Utility Functions
 function showScreen(screen) {
   [joinScreen, waitingScreen, gameScreen, resultsScreen].forEach(s => {
+    s.classList.add('hidden');
     s.style.display = 'none';
   });
+  screen.classList.remove('hidden');
   screen.style.display = 'block';
+}
+
+function showLoading(element, show = true) {
+  if (show) {
+    element.classList.add('loading');
+  } else {
+    element.classList.remove('loading');
+  }
 }
 
 function showError(message, element = errorMessage) {
