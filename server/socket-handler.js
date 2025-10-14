@@ -6,6 +6,9 @@ function setupSocketHandlers(io, gameManager) {
   io.on('connection', (socket) => {
     console.log(`🔌 New connection: ${socket.id}`);
 
+    // Auto-join game-room for display screens and observers
+    socket.join('game-room');
+
     // Player joins the game
     socket.on('player:join', (data) => {
       try {

@@ -10,7 +10,7 @@
         "The Magician"
       ],
       "correctAnswer": 1,
-      "timeLimit": 20,
+      "timeLimit": 30,
       "points": 1000
     },
     {
@@ -23,7 +23,7 @@
         "Both avoid emotional elements to maintain objectivity."
       ],
       "correctAnswer": 1,
-      "timeLimit": 20,
+      "timeLimit": 30,
       "points": 1000
     },
     {
@@ -36,7 +36,7 @@
         "Social Media Strategy"
       ],
       "correctAnswer": 3,
-      "timeLimit": 20,
+      "timeLimit": 30,
       "points": 1000
     },
     {
@@ -44,12 +44,12 @@
       "question": "What is the primary purpose of creating a customer journey map?",
       "options": [
         "To track sales and revenue growth",
-        "To understand the stages a customer goes through when interacting with a product or service",
         "To predict future product trends",
+        "To understand the stages a customer goes through when interacting with a product or service",
         "To analyze competitor strategies"
       ],
-      "correctAnswer": 1,
-      "timeLimit": 20,
+      "correctAnswer": 2,
+      "timeLimit": 30,
       "points": 1000
     }
   ]
