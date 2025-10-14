@@ -179,9 +179,9 @@ function renderPlayers() {
 
   elements.playersContainer.innerHTML = players.map(player => `
     <div class="player-card">
-      <div class="player-name">${player.name}</div>
-      <div class="player-score">Score: ${player.score}</div>
-      <div class="player-status">Connected</div>
+      <div class="player-name">${player.groupName || player.name}</div>
+      <div class="player-score">Score: ${player.score || 0}</div>
+      <div class="player-status">🟢 Connected</div>
     </div>
   `).join('');
 }
@@ -307,7 +307,9 @@ function nextQuestion() {
 }
 
 function showResults() {
+  console.log('📊 Admin: Requesting to show results...');
   socket.emit('question:show-results');
+  console.log('✅ Show results event emitted');
 }
 
 function endGame() {
@@ -347,12 +349,42 @@ socket.on('game:state', (state) => {
   updateStats();
 });
 
-socket.on('player:joined', (player) => {
-  showAlert(`${player.name} joined the game`, 'success');
+socket.on('player:joined', (data) => {
+  console.log('Player joined:', data);
+
+  // Update players list
+  if (data.players) {
+    gameState.players = data.players;
+  } else if (data.groupName) {
+    // Add single player if full list not provided
+    gameState.players.push({
+      socketId: data.socketId,
+      groupName: data.groupName,
+      connectedAt: data.connectedAt
+    });
+  }
+
+  renderPlayers();
+  updateStats();
+  updateButtonStates();
+  showAlert(`${data.groupName} joined the game`, 'success');
 });
 
-socket.on('player:left', (playerId) => {
-  showAlert('A player left the game', 'info');
+socket.on('player:left', (data) => {
+  console.log('Player left:', data);
+
+  // Update players list
+  if (data.players) {
+    gameState.players = data.players;
+  } else {
+    // Remove player by socketId
+    gameState.players = gameState.players.filter(p => p.socketId !== data.socketId);
+  }
+
+  renderPlayers();
+  updateStats();
+  updateButtonStates();
+  showAlert(`${data.groupName} left the game`, 'info');
 });
 
 socket.on('game:started', () => {

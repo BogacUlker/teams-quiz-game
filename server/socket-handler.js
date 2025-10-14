@@ -30,6 +30,14 @@ function setupSocketHandlers(io, gameManager) {
           status: 'success'
         });
 
+        // Notify admin panel about new player
+        io.emit('player:joined', {
+          socketId: socket.id,
+          groupName: playerData.groupName,
+          connectedAt: new Date().toISOString(),
+          players: Array.from(gameManager.gameState.players.values())
+        });
+
         // Broadcast updated game state to all players
         io.to('game-room').emit('game:state-update', gameManager.getGameStatus());
 
@@ -73,12 +81,19 @@ function setupSocketHandlers(io, gameManager) {
       try {
         gameManager.startGame();
 
-        io.to('game-room').emit('game:started', {
+        // Notify everyone including admin
+        io.emit('game:started', {
           status: 'active',
           totalQuestions: gameManager.gameState.questions.length
         });
 
         io.to('game-room').emit('game:state-update', gameManager.getGameStatus());
+
+        // Automatically show first question
+        const firstQuestion = gameManager.nextQuestion();
+        if (firstQuestion) {
+          io.to('game-room').emit('question:show', firstQuestion);
+        }
 
       } catch (error) {
         socket.emit('error', {
@@ -113,15 +128,22 @@ function setupSocketHandlers(io, gameManager) {
     // Admin: Show question results
     socket.on('question:show-results', () => {
       try {
+        console.log('📊 Show results requested');
         const results = gameManager.getQuestionResults();
         const scoreboard = gameManager.getScoreboard();
+
+        console.log('📊 Results:', JSON.stringify(results));
+        console.log('📈 Scoreboard:', JSON.stringify(scoreboard));
 
         io.to('game-room').emit('question:results', results);
         io.to('game-room').emit('scoreboard:update', {
           scores: scoreboard
         });
 
+        console.log('✅ Results broadcasted to game-room');
+
       } catch (error) {
+        console.error('❌ Show results error:', error);
         socket.emit('error', {
           message: error.message,
           code: 'RESULTS_FAILED'
@@ -183,6 +205,13 @@ function setupSocketHandlers(io, gameManager) {
       const player = gameManager.removePlayer(socket.id);
 
       if (player) {
+        // Notify admin panel about player leaving
+        io.emit('player:left', {
+          socketId: socket.id,
+          groupName: player.groupName,
+          players: Array.from(gameManager.gameState.players.values())
+        });
+
         // Broadcast updated player list
         io.to('game-room').emit('game:state-update', gameManager.getGameStatus());
       }

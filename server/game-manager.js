@@ -139,7 +139,7 @@ class GameManager {
 
     return {
       questionId: question.id,
-      questionText: question.text,
+      questionText: question.question || question.text,
       options: question.options,
       timeLimit: question.timeLimit,
       questionNumber: this.gameState.currentQuestionIndex + 1,

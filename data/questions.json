@@ -2,67 +2,54 @@
   "questions": [
     {
       "id": "q1",
-      "text": "What does HTML stand for?",
+      "question": "Based on this Brand Archetypes chart, which archetype does Apple belong to?",
       "options": [
-        "Hyper Text Markup Language",
-        "High Tech Modern Language",
-        "Home Tool Markup Language",
-        "Hyperlinks and Text Markup Language"
+        "The Hero",
+        "The Creator",
+        "The Explorer",
+        "The Magician"
       ],
-      "correctAnswer": 0,
-      "timeLimit": 15,
+      "correctAnswer": 1,
+      "timeLimit": 20,
       "points": 1000
     },
     {
       "id": "q2",
-      "text": "Which programming language is known as the 'language of the web'?",
+      "question": "Why is storytelling often considered equal to good user experience design?",
       "options": [
-        "Python",
-        "JavaScript",
-        "Java",
-        "C++"
+        "Both rely on clear visuals and aesthetics",
+        "Both require understanding the user’s emotions, goals, and journey to create meaningful engagement.",
+        "Both focus solely on technical functionality.",
+        "Both avoid emotional elements to maintain objectivity."
       ],
       "correctAnswer": 1,
-      "timeLimit": 15,
+      "timeLimit": 20,
       "points": 1000
     },
     {
       "id": "q3",
-      "text": "What does CSS stand for?",
+      "question": "Personas are actively used in four domains: UX, Healthcare, Market Research, and one more. Which of the following is the correct domain?",
       "options": [
-        "Computer Style Sheets",
-        "Creative Style Sheets",
-        "Cascading Style Sheets",
-        "Colorful Style Sheets"
+        "Product Design",
+        "Customer Support",
+        "Education",
+        "Social Media Strategy"
       ],
-      "correctAnswer": 2,
-      "timeLimit": 15,
+      "correctAnswer": 3,
+      "timeLimit": 20,
       "points": 1000
     },
     {
       "id": "q4",
-      "text": "Which symbol is used for single-line comments in JavaScript?",
+      "question": "What is the primary purpose of creating a customer journey map?",
       "options": [
-        "#",
-        "//",
-        "/* */",
-        "--"
+        "To track sales and revenue growth",
+        "To understand the stages a customer goes through when interacting with a product or service",
+        "To predict future product trends",
+        "To analyze competitor strategies"
       ],
       "correctAnswer": 1,
-      "timeLimit": 12,
-      "points": 1000
-    },
-    {
-      "id": "q5",
-      "text": "What is the correct way to declare a variable in JavaScript (ES6+)?",
-      "options": [
-        "var x = 5;",
-        "let x = 5;",
-        "const x = 5;",
-        "All of the above"
-      ],
-      "correctAnswer": 3,
-      "timeLimit": 15,
+      "timeLimit": 20,
       "points": 1000
     }
   ]

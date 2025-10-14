@@ -232,15 +232,23 @@ socket.on('answer:submitted', (data) => {
 });
 
 socket.on('question:results', (data) => {
-  console.log('📊 Question results:', data);
+  console.log('📊 Question results received:', data);
+  console.log('🎯 Correct answer index:', data.correctAnswer);
+  console.log('🙋 My selected answer:', gameState.selectedOption);
 
   // Show correct/wrong answers
   const buttons = document.querySelectorAll('.option-btn');
+  console.log('🔘 Found buttons:', buttons.length);
+
   buttons.forEach((btn, index) => {
+    console.log(`Button ${index}: correct=${index === data.correctAnswer}, wrong=${index === gameState.selectedOption && index !== data.correctAnswer}`);
+
     if (index === data.correctAnswer) {
       btn.classList.add('correct');
+      console.log(`✅ Button ${index} marked as CORRECT`);
     } else if (index === gameState.selectedOption && index !== data.correctAnswer) {
       btn.classList.add('wrong');
+      console.log(`❌ Button ${index} marked as WRONG`);
     }
   });
 
